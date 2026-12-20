@@ -4,6 +4,7 @@ import type { Repo } from '../../../shared/repository/repo-types'
 import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'
 import { projectHostSetupProjectionFromRepos } from '../../../shared/project/host-setup/project-host-setup-projection'
 import { carryProjectStateThroughIdentityChange } from '../../../shared/project/catalog/project-identity-succession'
+import { pruneUnregisteredProjectMembers } from '../../../shared/project/catalog/project-member-cleanup'
 import { markWorktreeRouteInputsChanged } from '../../workspaces/catalog/local-worktree-scan-generation'
 
 export function projectHostSetupCompatibilityStateEqual(
@@ -59,6 +60,7 @@ export function mergeProjectHostSetupCompatibilityState(
     state.projects ?? []
   )
   const currentRepoIds = new Set(repos.map((repo) => repo.id))
+  const projectedProjects = pruneUnregisteredProjectMembers(succession.projects, currentRepoIds)
   const projectedProjectIds = new Set(projection.projects.map((project) => project.id))
   const projectedSetupIds = new Set(projection.setups.map((setup) => setup.id))
   const projectedHosts = new Set(projection.setups.map(projectHostKey))
@@ -89,7 +91,7 @@ export function mergeProjectHostSetupCompatibilityState(
       sourceRepoIds: project.sourceRepoIds.filter((repoId) => currentRepoIds.has(repoId))
     }))
   return {
-    projects: [...succession.projects, ...independentProjects],
+    projects: [...projectedProjects, ...independentProjects],
     projectHostSetups: [...projection.setups, ...independentSetups]
   }
 }

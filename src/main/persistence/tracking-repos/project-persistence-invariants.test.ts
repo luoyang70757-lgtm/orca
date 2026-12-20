@@ -74,6 +74,37 @@ describe('Project persistence invariants', () => {
     expect(promoted?.configUpdatedAt).toBe(5000)
   })
 
+  it('prunes stale repo-backed members while preserving disk-only members on catalog sync', () => {
+    const anchorRepo = makeRepo({ id: 'repo-1', path: '/tmp/workspace', kind: 'folder' })
+    const prior: Project = {
+      id: 'repo:repo-1',
+      displayName: 'workspace',
+      badgeColor: '#146c54',
+      members: [
+        { id: 'm-anchor', displayName: 'workspace', kind: 'folder', repoId: 'repo-1' },
+        { id: 'm-stale', displayName: 'stale', kind: 'git', repoId: 'repo-gone' },
+        {
+          id: 'm-disk',
+          displayName: 'disk-only',
+          kind: 'git',
+          sourcePath: '/tmp/workspace/disk-only',
+          sourceHostId: 'local'
+        }
+      ],
+      sourceRepoIds: ['repo-1'],
+      createdAt: 1000,
+      updatedAt: 1000
+    }
+
+    const merged = mergeProjectHostSetupCompatibilityState(
+      { projects: [prior], projectHostSetups: [] },
+      [anchorRepo]
+    )
+
+    const project = merged.projects.find((entry) => entry.id === 'repo:repo-1')
+    expect(project?.members?.map((memberItem) => memberItem.id)).toEqual(['m-anchor', 'm-disk'])
+  })
+
   it('allows multiple member setups on the same (projectId, hostId) without dropping member 2', () => {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: ProjectHostPersistenceOperations only accesses repos, projects, and projectHostSetups in this test
     const state = {
