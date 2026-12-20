@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
+  assertWorktreePathOutsideRepo,
   getWorktreeNameGitPlatform,
   sanitizeWorktreeBranchName,
   sanitizeWorktreeName
@@ -113,5 +114,25 @@ describe('isWorktreePathDescendant', () => {
     ['/home/dev/wt/main', 'C:\\home\\dev\\wt', 'win32', false]
   ] as const)('%s inside %s on %s: %s', (child, parent, platform, expected) => {
     expect(isWorktreePathDescendant(child, parent, platform)).toBe(expected)
+  })
+})
+
+describe('assertWorktreePathOutsideRepo', () => {
+  it('rejects a worktree nested inside its repository unless workspaceDir is repo-relative', () => {
+    expect(() =>
+      assertWorktreePathOutsideRepo('/Users/me/orca/zlib/task', '/Users/me/orca/zlib', {
+        workspaceDir: '/Users/me/orca'
+      })
+    ).toThrow('inside repository')
+    expect(() =>
+      assertWorktreePathOutsideRepo('/Users/me/orca/zlib/task', '/Users/me/orca/zlib', {
+        workspaceDir: '.worktrees'
+      })
+    ).not.toThrow()
+    expect(() =>
+      assertWorktreePathOutsideRepo('/Users/me/orca/workspaces/zlib/task', '/Users/me/orca/zlib', {
+        workspaceDir: '/Users/me/orca/workspaces'
+      })
+    ).not.toThrow()
   })
 })

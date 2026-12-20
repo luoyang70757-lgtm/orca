@@ -33,6 +33,7 @@ import {
   mayBeWslMovedRepo
 } from '../../moving-wsl-projects/desktop-state/wsl-moved-chat-record-lookup'
 import { isWslMoveProjectSessionFrozen } from '../../moving-wsl-projects/quiescence/wsl-move-scope-guard'
+import { pruneProjectMembersForRemovedRepo } from '../../../../shared/project/catalog/project-member-cleanup'
 import { dropOrcadTerminalRestoreHintsForWorktrees } from '../../migrating-orcad-catalog/terminal-history/orcad-terminal-restore-hint-store'
 import { getRepoIdFromWorktreeId } from '../../../../shared/worktree/id'
 import {
@@ -145,6 +146,12 @@ export class RepoLifecycleOperations {
       bumpLocalWorktreeScanGeneration(id)
     }
     const idStillPresent = state.repos.some((r) => r.id === id)
+    if (repoRemoved && !idStillPresent) {
+      const projects = pruneProjectMembersForRemovedRepo(state.projects, id)
+      if (projects !== state.projects) {
+        state.projects = projects
+      }
+    }
     if (!idStillPresent) {
       const notice = withoutWslRuntimeRetiredNotices(context.runtime.state.settings, [id])
       if (notice) {

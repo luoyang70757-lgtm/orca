@@ -39,6 +39,8 @@ export type ProjectMultiMemberWorktreePlan = {
   projectId: string
   anchor: ResolvedWorktreeMember
   companions: ResolvedWorktreeMember[]
+  /** Non-fatal note when stale/unavailable project members were skipped. */
+  warning?: string
 }
 
 function sanitizeSegment(name: string, fallback: string): string {
@@ -94,6 +96,7 @@ export function resolveProjectPrimaryMembersForWorktree(
   }
 
   const resolved: Omit<ResolvedWorktreeMember, 'segment'>[] = []
+  const skipped: string[] = []
   let anchorIndex = -1
 
   const normalizedRepoPath = normalizeRuntimePathForComparison(repo.path)
@@ -106,24 +109,17 @@ export function resolveProjectPrimaryMembersForWorktree(
               candidate.id === member.repoId && getRepoExecutionHostId(candidate) === anchorHostId
           ) ?? store.getRepo(member.repoId))
       : undefined
-    if (member.repoId && !linkedRepo) {
-      throw new Error(
-        `Project member "${member.displayName}" (${member.repoId}) is not registered on this host`
-      )
-    }
-    if (linkedRepo && getRepoExecutionHostId(linkedRepo) !== anchorHostId) {
-      throw new Error(
-        `Project member "${member.displayName}" belongs to a different host than "${repo.displayName}"`
-      )
-    }
-    if (!linkedRepo && member.sourcePath && member.sourceHostId !== anchorHostId) {
-      throw new Error(
-        `Project member "${member.displayName}" is a disk path not bound to this host`
-      )
-    }
     const sourcePath = linkedRepo ? linkedRepo.path : member.sourcePath
-    if (!sourcePath) {
-      throw new Error(`Project member "${member.displayName}" could not be resolved on this host`)
+    // Why: stale project members (removed repo rows or deleted directories) must not brick every workspace create.
+    const linkedRepoHost = linkedRepo ? getRepoExecutionHostId(linkedRepo) : null
+    const unavailable =
+      (Boolean(member.repoId) && !linkedRepo) ||
+      (linkedRepoHost !== null && linkedRepoHost !== anchorHostId) ||
+      (!linkedRepo && Boolean(member.sourcePath) && member.sourceHostId !== anchorHostId) ||
+      !sourcePath
+    if (unavailable || !sourcePath) {
+      skipped.push(member.displayName)
+      continue
     }
     const isAnchor =
       member.repoId === repo.id ||
@@ -142,6 +138,13 @@ export function resolveProjectPrimaryMembersForWorktree(
       ...(memberDefaultBase ? { defaultBaseBranch: memberDefaultBase } : {})
     })
   }
+  if (skipped.length > 0) {
+    console.warn(
+      `[worktree-create] skipped unavailable project member(s) for ${repo.displayName}: ${skipped.join(', ')}`
+    )
+  }
+  const warning =
+    skipped.length > 0 ? `Skipped unavailable project member(s): ${skipped.join(', ')}.` : undefined
 
   if (anchorIndex === -1) {
     anchorIndex = 0
@@ -157,14 +160,19 @@ export function resolveProjectPrimaryMembersForWorktree(
   const withSegments = assignUniqueSegments(resolved)
   const anchor = withSegments[anchorIndex]
   const companions = withSegments.filter((_, idx) => idx !== anchorIndex)
-  if (companions.length === 0 && !selectedGitMemberIds) {
+  if (companions.length === 0 && (!selectedGitMemberIds || skipped.length > 0)) {
     return null
   }
   if (folderAnchor && !companions.some((companion) => companion.kind === 'git')) {
     return null
   }
 
-  return { projectId: project.id, anchor, companions }
+  return {
+    projectId: project.id,
+    anchor,
+    companions,
+    ...(warning ? { warning } : {})
+  }
 }
 
 export async function materializeCompanionMembersForWorktree(args: {
@@ -181,7 +189,7 @@ export async function materializeCompanionMembersForWorktree(args: {
   members: TaskFolderMemberCheckout[]
 }> {
   const { plan, taskRootPath, anchorCheckoutPath, branchName, memberBaseBranches } = args
-  const warnings: string[] = []
+  const warnings: string[] = plan.warning ? [plan.warning] : []
   const taskFolderId = crypto.randomUUID()
   const members: TaskFolderMemberCheckout[] = [
     {

@@ -9,14 +9,11 @@ export function getDefaultCloneParent(workspaceDir: string): string {
   }
 
   const separatorIndex = Math.max(trimmed.lastIndexOf('/'), trimmed.lastIndexOf('\\'))
-  const lastSegment = separatorIndex === -1 ? trimmed : trimmed.slice(separatorIndex + 1)
-
-  if (lastSegment !== 'workspaces') {
+  if (separatorIndex === -1) {
     return workspaceDir
   }
-
-  // Place clones beside Orca’s default workspaces tree.
-  const parent = separatorIndex === -1 ? '' : trimmed.slice(0, separatorIndex)
+  // Why: clones inside the worktree root would nest new worktrees inside the cloned checkout when nestWorkspaces is on.
+  const parent = trimmed.slice(0, separatorIndex)
   if (parent === '' && trimmed.startsWith('/')) {
     return '/'
   }

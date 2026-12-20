@@ -37,6 +37,7 @@ import { toastProjectRemovalFailure } from './repo-removal-failure-toast'
 import { replayPendingRuntimeRepoRemovalsIfReady } from './pending-runtime-repo-removal-replay'
 import { isRuntimeEnvironmentRegistered } from './runtime-environment-registration'
 import { getKnownRepoWorktreeIds } from './repo-worktree-ids'
+import { pruneProjectMembersForRemovedRepo } from '../../../../shared/project/catalog/project-member-cleanup'
 
 /** removeProject body; createRepoSlice keeps the enclosing-removal scope eager and loads this on first use. */
 export function createRemoveProjectBody(
@@ -219,6 +220,9 @@ export function createRemoveProjectBody(
           )
           // Without sibling ownership, remove all timestamps including unhydrated SSH entries; otherwise keep cleanup host-scoped.
           const repoIdFullyRemoved = !nextRepos.some((r) => r.id === projectId)
+          const previousProjects = repoIdFullyRemoved
+            ? pruneProjectMembersForRemovedRepo(s.projects, projectId)
+            : s.projects
           const nextLastVisitedAtByWorktreeId = pruneRepoVisitTimestamps(
             s.lastVisitedAtByWorktreeId,
             (id, rawId) =>
@@ -233,7 +237,7 @@ export function createRemoveProjectBody(
             // Why: drop removed repos' sparse-preset maps so they don't outlive the repo for the whole session.
             ...omitSparsePresetsForRepos(s, removedRepoIds),
             ...mergeProjectCompatibilityForHostRepoChange({
-              previous: { projects: s.projects, projectHostSetups: s.projectHostSetups },
+              previous: { projects: previousProjects, projectHostSetups: s.projectHostSetups },
               nextRepos,
               hostId: ownerHostId
             }),

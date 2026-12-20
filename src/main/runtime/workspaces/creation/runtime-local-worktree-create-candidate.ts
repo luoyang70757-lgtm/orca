@@ -2,6 +2,7 @@ import type { Repo } from '../../../../shared/repository/repo-types'
 import { WorktreeCreateCollisionError } from '../../../../shared/new-workspace/worktree-create-collision'
 import { getLocalGitHubPrForBranch } from '../../../github/client/lookup/local-worktree-branch-pr'
 import {
+  assertWorktreePathOutsideRepo,
   computeWorktreePath,
   ensurePathWithinWorkspace,
   getWorktreeNameGitPlatform,
@@ -64,6 +65,14 @@ export async function resolveRuntimeLocalWorktreeCreateCandidate(args: {
   const gitPlatform = getWorktreeNameGitPlatform(args.repo.path, args.localWorktreeGitOptions)
   const sanitizedName = sanitizeWorktreeName(args.request.name, gitPlatform)
   const branchSafeName = sanitizeWorktreeBranchName(args.request.name, gitPlatform)
+  const validatedWorktreePath = (name: string): string => {
+    const candidate = ensurePathWithinWorkspace(
+      computeWorktreePath(name, args.repo.path, args.worktreePathSettings),
+      args.workspaceRoot
+    )
+    assertWorktreePathOutsideRepo(candidate, args.repo.path, args.worktreePathSettings)
+    return candidate
+  }
   let effectiveRequestedName = args.request.name
   let effectiveSanitizedName = sanitizedName
   let branchName = ''
@@ -91,12 +100,7 @@ export async function resolveRuntimeLocalWorktreeCreateCandidate(args: {
   if (args.request.nameWasGenerated !== true || args.request.branchNameOverride) {
     assertNoPendingWorktreeRemovalConflict(args.repo.path, {
       worktreePath:
-        args.request.nameWasGenerated === true
-          ? undefined
-          : ensurePathWithinWorkspace(
-              computeWorktreePath(sanitizedName, args.repo.path, args.worktreePathSettings),
-              args.workspaceRoot
-            ),
+        args.request.nameWasGenerated === true ? undefined : validatedWorktreePath(sanitizedName),
       branch:
         args.request.branchNameOverride ||
         (await resolveCreateBranchName(
@@ -120,10 +124,7 @@ export async function resolveRuntimeLocalWorktreeCreateCandidate(args: {
     selectedReuseBranchName = branchName
   }
   const pathIsAvailable = async (): Promise<boolean> => {
-    worktreePath = ensurePathWithinWorkspace(
-      computeWorktreePath(effectiveSanitizedName, args.repo.path, args.worktreePathSettings),
-      args.workspaceRoot
-    )
+    worktreePath = validatedWorktreePath(effectiveSanitizedName)
     // Orca owns the path until background removal settles, and while it is archived.
     return (
       !isWorktreePathReserved(args.store, args.repo, worktreePath) &&

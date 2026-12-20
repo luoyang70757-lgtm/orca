@@ -114,6 +114,7 @@ import {
   getWorktreeNameGitPlatform,
   sanitizeWorktreeName,
   sanitizeWorktreeBranchName,
+  assertWorktreePathOutsideRepo,
   computeWorktreePath,
   computeWorkspaceRootAsync,
   ensurePathWithinWorkspace,
@@ -1243,6 +1244,14 @@ async function performLocalWorktreeCreate(
     }
   }
   const workspaceRoot = await computeWorkspaceRootAsync(repo.path, worktreePathSettings)
+  const validatedWorktreePath = (name: string): string => {
+    const candidate = ensurePathWithinWorkspace(
+      computeWorktreePath(name, repo.path, worktreePathSettings, workspaceRoot),
+      workspaceRoot
+    )
+    assertWorktreePathOutsideRepo(candidate, repo.path, worktreePathSettings)
+    return candidate
+  }
 
   // Hook validation is ref-independent and can overlap required tracking-base refresh.
   const primarySetupScript = (await getEffectiveHooksAsync(repo))?.scripts.setup
@@ -1281,12 +1290,7 @@ async function performLocalWorktreeCreate(
   if (args.nameWasGenerated !== true || args.branchNameOverride) {
     assertNoPendingWorktreeRemovalConflict(repo.path, {
       worktreePath:
-        args.nameWasGenerated === true
-          ? undefined
-          : ensurePathWithinWorkspace(
-              computeWorktreePath(sanitizedName, repo.path, worktreePathSettings, workspaceRoot),
-              workspaceRoot
-            ),
+        args.nameWasGenerated === true ? undefined : validatedWorktreePath(sanitizedName),
       branch:
         args.branchNameOverride ||
         (await resolveCreateBranchName(
@@ -1373,10 +1377,7 @@ async function performLocalWorktreeCreate(
     selectedReuseBranchName = branchName
   }
   const pathIsAvailable = (): boolean => {
-    worktreePath = ensurePathWithinWorkspace(
-      computeWorktreePath(effectiveSanitizedName, repo.path, worktreePathSettings, workspaceRoot),
-      workspaceRoot
-    )
+    worktreePath = validatedWorktreePath(effectiveSanitizedName)
     // Pending removals and archived workspaces still own paths Git may already have deleted.
     return (
       !existsSync(worktreePath) &&

@@ -2,9 +2,12 @@ import { execFileSync } from 'node:child_process'
 import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { Project, ProjectHostSetup } from '../../../../shared/project/project-types'
+import type { Repo } from '../../../../shared/repository/repo-types'
 import {
   materializeCompanionMembersForWorktree,
+  resolveProjectPrimaryMembersForWorktree,
   type ResolvedWorktreeMember
 } from './project-worktree-companion-members'
 
@@ -136,5 +139,99 @@ describe('materializeCompanionMembersForWorktree', () => {
     await expect(fs.lstat(path.join(taskRoot, 'docs'))).rejects.toMatchObject({ code: 'ENOENT' })
     expect(() => git(webPath, 'show-ref', '--verify', 'refs/heads/feat/x')).toThrow()
     expect(() => git(docsPath, 'show-ref', '--verify', 'refs/heads/feat/x')).toThrow()
+  })
+})
+
+
+function makeRepo(id: string, repoPath: string): Repo {
+  return { id, path: repoPath, displayName: id, badgeColor: '#000000', addedAt: 1, kind: 'git' }
+}
+
+function makeSetup(): ProjectHostSetup {
+  return {
+    id: 'setup-a',
+    projectId: 'proj',
+    repoId: 'repo-a',
+    hostId: 'local',
+    displayName: 'a',
+    path: '/projects/a',
+    setupState: 'ready',
+    setupMethod: 'legacy-repo',
+    createdAt: 1,
+    updatedAt: 1
+  }
+}
+
+function makeProject(sourceRepoIds: string[], members: Project['members']): Project {
+  return {
+    id: 'proj',
+    displayName: 'proj',
+    badgeColor: '#000000',
+    sourceRepoIds,
+    members,
+    createdAt: 1,
+    updatedAt: 1
+  }
+}
+
+describe('resolveProjectPrimaryMembersForWorktree', () => {
+  it('skips unavailable project members instead of failing worktree creation', () => {
+    const mainRepo = makeRepo('repo-a', '/projects/a')
+    const companionRepo = makeRepo('repo-b', '/projects/b')
+    const store = {
+      getProjectHostSetups: () => [makeSetup()],
+      getProjects: () => [
+        makeProject(['repo-a', 'repo-b'], [
+          { id: 'ma', displayName: 'a', kind: 'git', repoId: 'repo-a', sourcePath: '/projects/a' },
+          { id: 'mb', displayName: 'b', kind: 'git', repoId: 'repo-b', sourcePath: '/projects/b' },
+          {
+            id: 'm-stale',
+            displayName: 'stale-member',
+            kind: 'git',
+            repoId: 'repo-gone',
+            sourcePath: '/projects/gone'
+          }
+        ])
+      ],
+      getRepos: () => [mainRepo, companionRepo],
+      getRepo: (id: string) =>
+        id === 'repo-a' ? mainRepo : id === 'repo-b' ? companionRepo : undefined
+    }
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    try {
+      const plan = resolveProjectPrimaryMembersForWorktree(store, mainRepo)
+      expect(plan?.anchor.repoId).toBe('repo-a')
+      expect(plan?.companions.map((memberItem) => memberItem.repoId)).toEqual(['repo-b'])
+      expect(plan?.warning).toContain('stale-member')
+    } finally {
+      warn.mockRestore()
+    }
+  })
+
+  it('returns null when only stale companions remain', () => {
+    const mainRepo = makeRepo('repo-a', '/projects/a')
+    const store = {
+      getProjectHostSetups: () => [makeSetup()],
+      getProjects: () => [
+        makeProject(['repo-a'], [
+          { id: 'ma', displayName: 'a', kind: 'git', repoId: 'repo-a', sourcePath: '/projects/a' },
+          {
+            id: 'm-stale',
+            displayName: 'stale-member',
+            kind: 'git',
+            repoId: 'repo-gone',
+            sourcePath: '/projects/gone'
+          }
+        ])
+      ],
+      getRepos: () => [mainRepo],
+      getRepo: () => mainRepo
+    }
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    try {
+      expect(resolveProjectPrimaryMembersForWorktree(store, mainRepo)).toBeNull()
+    } finally {
+      warn.mockRestore()
+    }
   })
 })
