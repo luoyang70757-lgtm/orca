@@ -199,7 +199,7 @@ const REPO_CREATION_CHANNELS = [
   'repos:create'
 ] as const
 const NESTED_REPO_IMPORT_CHANNELS = ['projectGroups:importNested'] as const
-const REPO_UPDATE_CHANNELS = ['repos:update', 'repos:initGit'] as const
+const REPO_UPDATE_CHANNELS = ['repos:update'] as const
 const SPARSE_PRESET_CHANNELS = [
   'sparsePresets:list',
   'sparsePresets:save',
