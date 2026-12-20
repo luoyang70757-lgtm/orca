@@ -6,7 +6,7 @@ import {
   getRepoExecutionHostId,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
-import { findRepoForHost, repoMatchesHostIdentity } from './repo-host-identity'
+import { repoMatchesHostIdentity } from './repo-host-identity'
 import { adoptFromEndpoint } from '../host-catalog/endpoint-catalog-adoption'
 import { getProjectSetupRuntimeTarget } from '../projects/project-host-routing'
 import { mergeProjectCompatibilityForHostRepoChange } from './repo-catalog-identity'
@@ -17,10 +17,11 @@ export function createInitializeRepoGitAction(
 ): (repoId: string, options?: { hostId?: ExecutionHostId }) => Promise<boolean> {
   return async (repoId, options) => {
     const state = get()
-    const ownerRepo = findRepoForHost(state.repos, repoId, {
-      settings: state.settings,
-      hostId: options?.hostId
-    })
+    const ownerRepo = state.repos.find(
+      (repo) =>
+        repo.id === repoId &&
+        (!options?.hostId || repoMatchesHostIdentity(repo, repoId, options.hostId))
+    )
     if (!ownerRepo) {
       return false
     }

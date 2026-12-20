@@ -37,6 +37,7 @@ import { useNewWorkspaceComposerFileDrop } from './use-new-workspace-composer-fi
 import { useComposerFileDragOver } from './use-composer-file-drag-over'
 import { appStoreActions } from '@/store/actions'
 import { FolderGitInitPrompt } from './FolderGitInitPrompt'
+import { useFolderGitInit } from './use-folder-git-init'
 
 // Lazy-load the project-location browser outside boot; warming shares this module entry with the click.
 const loadSetProjectLocationDialog = (): Promise<typeof SetProjectLocationDialogModule> =>
@@ -264,6 +265,12 @@ export default function NewWorkspaceComposerCard(
   const workspaceComposerKind = !isFolderWorkspaceTarget && selectedRepoIsGit ? 'git' : 'folder'
   const showFolderGitInitPrompt =
     !isFolderWorkspaceTarget && Boolean(selectedRepo) && !selectedRepoIsGit
+  const { initializeFolderGit, handleFooterCreate } = useFolderGitInit({
+    repoId: selectedRepo?.id,
+    hostId: selectedRepoExecutionHostId,
+    showPrompt: showFolderGitInitPrompt,
+    onCreate: props.onCreate
+  })
 
   return (
     <div
@@ -310,11 +317,10 @@ export default function NewWorkspaceComposerCard(
           connectButtonLabel={connectButtonLabel}
           selectedProjectName={selectedProjectName}
         />
-        {showFolderGitInitPrompt && selectedRepo ? (
+        {showFolderGitInitPrompt ? (
           <FolderGitInitPrompt
-            key={`${selectedRepo.id}:${selectedRepoExecutionHostId ?? ''}`}
-            repoId={selectedRepo.id}
-            hostId={selectedRepoExecutionHostId}
+            key={`${selectedRepo?.id ?? ''}:${selectedRepoExecutionHostId ?? ''}`}
+            onInitialize={initializeFolderGit}
           />
         ) : null}
         <NewWorkspaceComposerNameSection {...props} onNamePlainEnter={handleNamePlainEnter} />
@@ -353,6 +359,7 @@ export default function NewWorkspaceComposerCard(
       <div className="shrink-0 space-y-1 pt-2.5">
         <NewWorkspaceComposerFooter
           {...props}
+          onCreate={() => void handleFooterCreate()}
           createDisabled={props.createDisabled || sparseHasUnsavedChanges}
           createDisabledReason={
             sparseHasUnsavedChanges

@@ -1,15 +1,11 @@
 import React from 'react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
-import { appStoreActions } from '@/store/actions'
-import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 
 export const FolderGitInitPrompt = React.memo(function FolderGitInitPrompt({
-  repoId,
-  hostId
+  onInitialize
 }: {
-  repoId: string
-  hostId?: ExecutionHostId | null
+  onInitialize: () => Promise<boolean>
 }): React.JSX.Element {
   const t = useTranslate()
   const [initializingGit, setInitializingGit] = React.useState(false)
@@ -17,7 +13,7 @@ export const FolderGitInitPrompt = React.memo(function FolderGitInitPrompt({
   const handleInitializeGit = async (): Promise<void> => {
     setInitializingGit(true)
     setGitInitError(null)
-    const ok = await appStoreActions.initializeRepoGit(repoId, hostId ? { hostId } : undefined)
+    const ok = await onInitialize()
     if (!ok) {
       setGitInitError(
         t(
