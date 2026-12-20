@@ -2422,6 +2422,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'repo.gitAvailable': null,
   'repo.hooks': RepoHooksRead,
   'repo.hooksCheck': RepoHooksCheck,
+  'repo.initGit': RepoWithHost,
   'repo.issueCommandRead': RepoIssueCommandRead,
   'repo.issueCommandWrite': RepoIssueCommandWrite,
   'repo.list': RepoList,

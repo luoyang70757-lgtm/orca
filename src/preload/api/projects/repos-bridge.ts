@@ -31,6 +31,8 @@ export const reposApi = {
 
   update: (args) => ipcRenderer.invoke('repos:update', args),
 
+  initGit: (args) => ipcRenderer.invoke('repos:initGit', args),
+
   pickFolder: () => ipcRenderer.invoke('repos:pickFolder'),
 
   pickFolders: () => ipcRenderer.invoke('repos:pickFolders'),

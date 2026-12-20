@@ -1,4 +1,5 @@
 import { REPO_CLONE_CANCEL_METHODS } from './repo-clone-cancel-methods'
+import { REPO_GIT_INIT_METHODS } from './repo-git-init-methods'
 import { notShared, defineMethod } from '../../core'
 import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { isRepoHidden } from '../../../../../shared/project/catalog/hidden-projects'
@@ -30,7 +31,6 @@ import {
   RepoIssueCommandWrite,
   RepoList,
   RepoPath,
-  RepoReorder,
   RepoSearchRefs,
   RepoSetBaseRef,
   RepoSetHidden,
@@ -200,6 +200,7 @@ export const REPO_METHODS = [
       )
     })
   }),
+  ...REPO_GIT_INIT_METHODS,
   defineMethod({
     name: 'repo.setHidden',
     ...notShared('workspace'),
@@ -221,12 +222,6 @@ export const REPO_METHODS = [
     ...notShared('workspace'),
     params: RepoSelector,
     handler: async (params, { runtime }) => runtime.removeProject(params.repo)
-  }),
-  defineMethod({
-    name: 'repo.reorder',
-    ...notShared('workspace'),
-    params: RepoReorder,
-    handler: async (params, { runtime }) => runtime.reorderRepos(params.orderedIds)
   }),
   defineMethod({
     name: 'repo.setBaseRef',

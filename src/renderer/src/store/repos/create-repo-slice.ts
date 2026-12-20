@@ -112,6 +112,7 @@ export const createRepoSlice: StateCreator<AppState, [], [], RepoSlice> = (set, 
       ),
     updateProject: deferred((actions) => actions.updateProject),
     updateRepo: deferred((actions) => actions.updateRepo),
+    initializeRepoGit: deferred((actions) => actions.initializeRepoGit),
     setActiveRepo: repoOrdering.setActiveRepo,
     reorderRepos: repoOrdering.reorderRepos
   }

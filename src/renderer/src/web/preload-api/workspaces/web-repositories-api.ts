@@ -42,6 +42,15 @@ export function createReposApi(): NonNullable<Partial<PreloadApi>['repos']> {
     reorderForHost: async () => {
       throw new Error('Host-scoped project reordering is unavailable in paired web clients.')
     },
+    initGit: async ({ repoId, hostId }) => {
+      invalidateRuntimeWorktreeCaches()
+      const owned = await callRuntimeResultWithOwner<{ repo: Repo }>(
+        'repo.initGit',
+        { repo: repoId, ...(hostId ? { repoHostId: hostId } : {}) },
+        10 * 60_000
+      )
+      return withRuntimeRepoOwner(owned.result.repo, owned.hostId)
+    },
     update: async ({ repoId, updates }) => {
       const owned = await callRuntimeResultWithOwner<{ repo: Repo }>('repo.update', {
         repo: repoId,

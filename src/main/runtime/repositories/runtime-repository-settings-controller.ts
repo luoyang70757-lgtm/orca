@@ -189,6 +189,30 @@ export class RuntimeRepositorySettingsController {
     return updated
   }
 
+  /** Convert a folder project into a Git repository with an initial commit, enabling worktrees. */
+  async initializeGit(repoSelector: RuntimeRepoSelector): Promise<Repo> {
+    const store = this.requireStore()
+    const repo = await this.deps.resolveRepo(repoSelector)
+    assertWslMoveRepoWritable(store, repo)
+    assertNoProjectWorktreeCreate(repo)
+    const { initializeFolderRepoAsGit } =
+      await import('../../workspaces/catalog/folder-repo-git-init')
+    const updates = await initializeFolderRepoAsGit(store, repo)
+    const updated = store.updateRepo(repo, updates)
+    if (!updated) {
+      throw new Error('repo_not_found')
+    }
+    const { prepareLocalWorktreeRootForRepo } =
+      await import('../../workspaces/creation/worktree-root-preparation')
+    await prepareLocalWorktreeRootForRepo(store, updated)
+    invalidateAuthorizedRootsCache()
+    this.deps.invalidateResolvedWorktrees()
+    this.deps.invalidateWorktreeScan(updated.id)
+    this.deps.notifyReposChanged()
+    this.deps.notifyWorktreesChanged(updated.id, { invalidateGitScans: false })
+    return updated
+  }
+
   /** `repo.rm` names a selector; this desktop's own removal names the exact host row. */
   async remove(target: string | Repo): Promise<{ removed: true }> {
     const store = this.deps.getStore()

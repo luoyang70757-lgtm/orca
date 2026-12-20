@@ -98,6 +98,7 @@ export type RepositoryApi = {
       browserProfileId?: string | null
     }
   }) => Promise<Repo>
+  initGit: (args: { repoId: string; hostId?: ExecutionHostId }) => Promise<Repo>
   pickFolder: () => Promise<string | null>
   pickFolders: () => Promise<string[]>
   pickDirectory: () => Promise<string | null>

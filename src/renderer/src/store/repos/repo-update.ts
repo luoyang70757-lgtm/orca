@@ -18,6 +18,7 @@ import type { RepoSlice, RepoUpdate } from './repo-state'
 import { adoptFromEndpoint } from '../host-catalog/endpoint-catalog-adoption'
 import { getProjectSetupRuntimeTarget } from '../projects/project-host-routing'
 import { mergeProjectCompatibilityForHostRepoChange } from './repo-catalog-identity'
+import { createInitializeRepoGitAction } from './repo-git-init-action'
 
 export function sanitizeRepoUpdate(updates: RepoUpdate): RepoUpdate {
   const sanitized = { ...updates }
@@ -108,8 +109,9 @@ export function getRepoUpdateChains(get: () => AppState): Map<string, Promise<bo
 export function createRepoUpdateActions(
   set: Parameters<StateCreator<AppState>>[0],
   get: Parameters<StateCreator<AppState>>[1]
-): Pick<RepoSlice, 'updateRepo'> {
+): Pick<RepoSlice, 'updateRepo' | 'initializeRepoGit'> {
   return {
+    initializeRepoGit: createInitializeRepoGitAction(set, get),
     updateRepo: async (projectId, updates, options) => {
       const updateRepoChains = getRepoUpdateChains(get)
       // Why: pass options.hostId so a duplicate repo id across hosts resolves to the intended row, not the settings-focused fallback.

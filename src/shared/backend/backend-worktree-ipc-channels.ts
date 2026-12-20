@@ -88,7 +88,7 @@ export const CATALOG_BROADCASTS = [
 export const REPO_CATALOG_IPC_INVOKE_CHANNELS = (
   [
     ['repos:list', 'repos:listWslMoved', 'repos:listHostCatalogSnapshots'],
-    ['repos:add', 'repos:create', 'repos:update', 'repos:removeForHost'],
+    ['repos:add', 'repos:create', 'repos:update', 'repos:removeForHost', 'repos:initGit'],
     ['repos:reorder', 'repos:reorderForHost', 'repos:isGitAvailable'],
     ['repos:clone', 'repos:checkCloneTarget', 'repos:cloneAbort'],
     ['repos:getDefaultCreateProjectParent', 'repos:getBaseRefDefault'],

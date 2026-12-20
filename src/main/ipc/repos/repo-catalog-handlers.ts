@@ -2,6 +2,7 @@ import type { BrowserWindow } from 'electron'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 import type { Store } from '../../persistence/loading-store/store'
 import type { Project, ProjectUpdateArgs } from '../../../shared/project/project-types'
+import type { Repo } from '../../../shared/repository/repo-types'
 import {
   getRepoExecutionHostId,
   normalizeExecutionHostId,
@@ -39,7 +40,7 @@ import { trackProjectMembersUpdate } from '../../telemetry/multi-repo-project-te
 export function registerRepoCatalogHandlers(
   mainWindow: BrowserWindow | null,
   store: Store,
-  runtime: Pick<OrcaRuntimeService, 'removeProject'>,
+  runtime: Pick<OrcaRuntimeService, 'removeProject' | 'initializeRepoGit'>,
   ipc: IpcHandleRegistrar
 ): void {
   // Enrichment deduplicates by callback identity; per-call closures accumulate broadcasts during slow sweeps.
@@ -138,6 +139,26 @@ export function registerRepoCatalogHandlers(
         return { status: 'applied' }
       }
       return { status: 'rejected' }
+    }
+  )
+
+  ipc.handle(
+    'repos:initGit',
+    async (_event, args: { repoId: string; hostId?: string }): Promise<Repo> => {
+      const hostId = normalizeExecutionHostId(args.hostId)
+      if (!hostId) {
+        throw new Error(`Invalid host ID: ${args.hostId}`)
+      }
+      if (isWslMoveSourceHost(hostId)) {
+        assertWslMoveProjectWritable(store, { repoId: args.repoId })
+      }
+      const repo = store
+        .getRepos()
+        .find((entry) => entry.id === args.repoId && getRepoExecutionHostId(entry) === hostId)
+      if (!repo) {
+        throw new Error('Project not found.')
+      }
+      return runtime.initializeRepoGit({ selector: `id:${repo.id}`, hostId })
     }
   )
 

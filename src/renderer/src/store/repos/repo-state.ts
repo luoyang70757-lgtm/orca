@@ -318,6 +318,7 @@ export type RepoSlice = {
     updates: RepoUpdate,
     options?: { hostId?: ExecutionHostId }
   ) => Promise<boolean>
+  initializeRepoGit: (repoId: string, options?: { hostId?: ExecutionHostId }) => Promise<boolean>
   setActiveRepo: (projectId: string | null) => void
   reorderRepos: (orderedIds: string[]) => Promise<void>
 }

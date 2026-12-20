@@ -182,6 +182,9 @@ export class LazyRuntimeRepositorySettingsController {
   update: RuntimeRepositorySettingsController['update'] = async (...args) =>
     (await this.load()).update(...args)
 
+  initializeGit: RuntimeRepositorySettingsController['initializeGit'] = async (...args) =>
+    (await this.load()).initializeGit(...args)
+
   remove: RuntimeRepositorySettingsController['remove'] = async (...args) =>
     (await this.load()).remove(...args)
 

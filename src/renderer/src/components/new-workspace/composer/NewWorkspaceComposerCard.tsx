@@ -36,6 +36,7 @@ import { getSshStatusLabel } from './new-workspace-composer-ssh-status'
 import { useNewWorkspaceComposerFileDrop } from './use-new-workspace-composer-file-drop'
 import { useComposerFileDragOver } from './use-composer-file-drag-over'
 import { appStoreActions } from '@/store/actions'
+import { FolderGitInitPrompt } from './FolderGitInitPrompt'
 
 // Lazy-load the project-location browser outside boot; warming shares this module entry with the click.
 const loadSetProjectLocationDialog = (): Promise<typeof SetProjectLocationDialogModule> =>
@@ -261,6 +262,8 @@ export default function NewWorkspaceComposerCard(
 
   const isFolderWorkspaceTarget = selectedProject?.kind === 'project-group'
   const workspaceComposerKind = !isFolderWorkspaceTarget && selectedRepoIsGit ? 'git' : 'folder'
+  const showFolderGitInitPrompt =
+    !isFolderWorkspaceTarget && Boolean(selectedRepo) && !selectedRepoIsGit
 
   return (
     <div
@@ -307,6 +310,13 @@ export default function NewWorkspaceComposerCard(
           connectButtonLabel={connectButtonLabel}
           selectedProjectName={selectedProjectName}
         />
+        {showFolderGitInitPrompt && selectedRepo ? (
+          <FolderGitInitPrompt
+            key={`${selectedRepo.id}:${selectedRepoExecutionHostId ?? ''}`}
+            repoId={selectedRepo.id}
+            hostId={selectedRepoExecutionHostId}
+          />
+        ) : null}
         <NewWorkspaceComposerNameSection {...props} onNamePlainEnter={handleNamePlainEnter} />
         <ComposerMemberBaseBranchesSection
           key={JSON.stringify([

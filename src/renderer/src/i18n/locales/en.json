@@ -27361,6 +27361,13 @@
       "selected_other": "{{count}} of {{total}}",
       "selected_one": "{{count}} of {{total}}",
       "selected": "{{count}} of {{total}}"
+    },
+    "folderGitInit": {
+      "title": "Enable worktrees for this folder",
+      "description": "Initialize a Git repository in this folder to create isolated worktrees. Existing files stay in place and an initial commit is created.",
+      "button": "Initialize Git repository",
+      "initializing": "Initializing Git…",
+      "failed": "Could not initialize Git repository. Check Git is installed and user.name/user.email are configured, then try again."
     }
   },
   "sourceControl": {
