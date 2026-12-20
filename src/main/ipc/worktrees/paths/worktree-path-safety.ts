@@ -1,5 +1,6 @@
 import type { WorktreePathSettings } from './worktree-path-settings'
 import { getRuntimePathOps, isWorkspaceDirRelativeToRepo } from './worktree-logic'
+import { recommendSafeWorkspaceDir } from '../../../../shared/worktree/paths/workspace-dir-recommendation'
 
 /** Reject an absolute workspaceDir layout that would nest a worktree inside the repository checkout. */
 export function assertWorktreePathOutsideRepo(
@@ -18,8 +19,11 @@ export function assertWorktreePathOutsideRepo(
       !relativePath.startsWith(`..${pathOps.sep}`) &&
       !pathOps.isAbsolute(relativePath))
   if (insideRepo) {
+    const recommended = recommendSafeWorkspaceDir(settings.workspaceDir, [repoPath])
     throw new Error(
-      `Worktree path "${worktreePath}" is inside repository "${repoPath}". Choose a worktree directory outside your repositories.`
+      `Worktree path "${worktreePath}" is inside repository "${repoPath}". Choose a worktree directory outside your repositories.${
+        recommended ? ` Recommended: ${recommended}` : ''
+      }`
     )
   }
 }

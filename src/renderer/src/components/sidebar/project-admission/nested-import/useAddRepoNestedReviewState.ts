@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import type { NestedRepoTelemetryRuntimeKind } from '../../../../../../shared/telemetry/nested-repo-telemetry'
 import type { NestedRepoScanResult } from '../../../../../../shared/project/groups/project-group-types'
+import { getDefaultNestedRepoSelection } from '../../../../../../shared/project/groups/nested-repo-selection'
 import type { PausedLocalPathAdd } from '../dialog/add-repo-local-path-batch'
 import {
   defaultProjectGroupNameForPath,
@@ -89,7 +90,7 @@ export function useAddRepoNestedReviewState({
   const showNestedRepoReview = useCallback(
     (args: ShowNestedRepoReviewArgs): void => {
       setNestedScan(args.scan)
-      setNestedSelectedPaths(new Set(args.scan.repos.map((repo) => repo.path)))
+      setNestedSelectedPaths(getDefaultNestedRepoSelection(args.scan))
       setNestedGroupName(
         defaultProjectGroupNameForPath(args.scan.selectedPath || args.selectedPath)
       )

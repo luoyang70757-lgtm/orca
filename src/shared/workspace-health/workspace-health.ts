@@ -9,6 +9,7 @@ import {
 import type { Project, ProjectHostSetup } from '../project/project-types'
 import type { Repo } from '../repository/repo-types'
 import { getRepoCapabilities } from '../repository/repo-capabilities'
+import { recommendSafeWorkspaceDir } from '../worktree/paths/workspace-dir-recommendation'
 
 export type WorktreeDirInsideRepoIssue = {
   code: 'worktree-dir-inside-repo'
@@ -17,6 +18,7 @@ export type WorktreeDirInsideRepoIssue = {
   repoName: string
   repoPath: string
   worktreeRoot: string
+  recommendedWorkspaceDir: string
 }
 
 export type StaleProjectMemberIssue = {
@@ -100,7 +102,9 @@ export function diagnoseWorkspaceHealth(args: {
         repoId: repo.id,
         repoName: repo.displayName,
         repoPath: repo.path,
-        worktreeRoot
+        worktreeRoot,
+        recommendedWorkspaceDir:
+          recommendSafeWorkspaceDir(workspaceDir, [repo.path]) ?? `${workspaceDir}-workspaces`
       })
     }
   }

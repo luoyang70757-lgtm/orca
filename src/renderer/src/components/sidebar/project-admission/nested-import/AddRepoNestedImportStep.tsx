@@ -14,6 +14,7 @@ import type {
 import { NestedRepoScanLimitNotice } from '../../../repo/NestedRepoScanLimitNotice'
 import { getRuntimePathBasename } from '../../../../../../shared/file-access/cross-platform-path'
 import { useTranslate } from '@/i18n/use-translate'
+import { NESTED_REPO_AUTO_SELECT_LIMIT } from '../../../../../../shared/project/groups/nested-repo-selection'
 
 type AddRepoNestedImportStepProps = {
   scan: NestedRepoScanResult
@@ -106,6 +107,14 @@ export function AddRepoNestedImportStep({
       </DialogHeader>
 
       <div className="flex min-h-0 min-w-0 max-w-full flex-col gap-3 overflow-hidden pt-1">
+        {scan.repos.length > NESTED_REPO_AUTO_SELECT_LIMIT ? (
+          <p className="shrink-0 text-xs text-status-warning">
+            {t(
+              'settings.nestedImport.largeFolderHint',
+              'This folder contains many repositories. Select only the ones you want to import.'
+            )}
+          </p>
+        ) : null}
         <NestedRepoChecklist
           scan={scan}
           selectedPaths={selectedPaths}

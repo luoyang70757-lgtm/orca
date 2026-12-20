@@ -45,7 +45,8 @@ describe('diagnoseWorkspaceHealth', () => {
       expect.objectContaining({
         code: 'worktree-dir-inside-repo',
         repoId: 'repo-1',
-        worktreeRoot: '/Users/me/orca/app'
+        worktreeRoot: '/Users/me/orca/app',
+        recommendedWorkspaceDir: '/Users/me/orca-workspaces'
       })
     ])
 

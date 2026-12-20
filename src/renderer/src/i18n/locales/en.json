@@ -3463,7 +3463,12 @@
       "staleMemberDescription": "{{member}} in {{project}} points to a repository that is not registered on this host.",
       "removeMember": "Remove member",
       "staleSetupTitle": "Host setup is stale",
-      "staleSetupDescription": "{{name}} is configured on {{host}}, but its repository is not registered on that host."
+      "staleSetupDescription": "{{name}} is configured on {{host}}, but its repository is not registered on that host.",
+      "worktreeDirFixHint": "Recommended workspace directory: {{path}}",
+      "fixAutomatically": "Fix automatically"
+    },
+    "nestedImport": {
+      "largeFolderHint": "This folder contains many repositories. Select only the ones you want to import."
     }
   },
   "menu": {

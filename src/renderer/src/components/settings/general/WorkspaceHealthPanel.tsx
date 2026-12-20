@@ -40,6 +40,7 @@ export function WorkspaceHealthPanel({
       ? workspaceDirSetting.setting.value
       : settings.workspaceDir
   const [repairingId, setRepairingId] = useState<string | null>(null)
+  const [fixingDir, setFixingDir] = useState(false)
 
   const report = useMemo(
     () =>
@@ -65,11 +66,10 @@ export function WorkspaceHealthPanel({
       projectHostSetups.find((setup) => setup.projectId === project.id)?.hostId ??
       LOCAL_EXECUTION_HOST_ID
     setRepairingId(issue.memberId)
-    try {
-      await appStoreActions.updateProject(project.id, { members }, hostId)
-    } finally {
-      setRepairingId(null)
-    }
+    await appStoreActions.updateProject(project.id, { members }, hostId).then(
+      () => setRepairingId(null),
+      () => setRepairingId(null)
+    )
   }
 
   const renderIssue = (issue: WorkspaceHealthIssue): React.JSX.Element => {
@@ -95,18 +95,45 @@ export function WorkspaceHealthPanel({
                   { repo: issue.repoName, path: issue.worktreeRoot }
                 )}
               </p>
+              <p className="wrap-anywhere text-xs text-muted-foreground">
+                {t(
+                  'settings.workspaceHealth.worktreeDirFixHint',
+                  'Recommended workspace directory: {{path}}',
+                  { path: issue.recommendedWorkspaceDir }
+                )}
+              </p>
             </div>
-            {onSelectSubPage ? (
+            <div className="flex shrink-0 flex-wrap items-center gap-1.5">
               <Button
                 type="button"
-                variant="outline"
+                variant="default"
                 size="sm"
-                className="h-7 shrink-0"
-                onClick={() => onSelectSubPage('folder')}
+                className="h-7"
+                disabled={fixingDir || workspaceDirSetting.readOnly}
+                onClick={() => {
+                  setFixingDir(true)
+                  void workspaceDirSetting
+                    .update(issue.recommendedWorkspaceDir)
+                    .finally(() => setFixingDir(false))
+                }}
               >
-                {t('settings.workspaceHealth.changeWorkspaceDir', 'Open workspace folder settings')}
+                {t('settings.workspaceHealth.fixAutomatically', 'Fix automatically')}
               </Button>
-            ) : null}
+              {onSelectSubPage ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-7"
+                  onClick={() => onSelectSubPage('folder')}
+                >
+                  {t(
+                    'settings.workspaceHealth.changeWorkspaceDir',
+                    'Open workspace folder settings'
+                  )}
+                </Button>
+              ) : null}
+            </div>
           </li>
         )
       case 'stale-project-member':
