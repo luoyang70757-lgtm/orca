@@ -49,29 +49,6 @@ export function computeWorktreePath(
   )
 }
 
-/** Reject an absolute workspaceDir layout that would nest a worktree inside the repository checkout. */
-export function assertWorktreePathOutsideRepo(
-  worktreePath: string,
-  repoPath: string,
-  settings: Pick<WorktreePathSettings, 'workspaceDir'>
-): void {
-  if (isWorkspaceDirRelativeToRepo(repoPath, settings.workspaceDir)) {
-    return
-  }
-  const pathOps = getRuntimePathOps(repoPath, worktreePath)
-  const relativePath = pathOps.relative(pathOps.resolve(repoPath), pathOps.resolve(worktreePath))
-  const insideRepo =
-    relativePath === '' ||
-    (relativePath !== '..' &&
-      !relativePath.startsWith(`..${pathOps.sep}`) &&
-      !pathOps.isAbsolute(relativePath))
-  if (insideRepo) {
-    throw new Error(
-      `Worktree path "${worktreePath}" is inside repository "${repoPath}". Choose a worktree directory outside your repositories.`
-    )
-  }
-}
-
 function computeWorktreePathFromWorkspaceRoot(
   sanitizedName: string,
   repoPath: string,
@@ -232,10 +209,13 @@ export function hasRepoWorktreeBasePath(repo: Pick<Repo, 'worktreeBasePath'>): b
   return getRepoWorktreeBasePath(repo) !== undefined
 }
 
-function getRuntimePathOps(
+export function getRuntimePathOps(
   repoPath: string,
   workspaceDir: string
-): Pick<typeof posix, 'basename' | 'isAbsolute' | 'join' | 'normalize'> {
+): Pick<
+  typeof posix,
+  'basename' | 'isAbsolute' | 'join' | 'normalize' | 'relative' | 'resolve' | 'sep'
+> {
   return isWindowsAbsolutePathLike(repoPath) || isWindowsAbsolutePathLike(workspaceDir)
     ? win32
     : posix
@@ -248,7 +228,7 @@ function resolveWorkspaceDirForRepo(repoPath: string, workspaceDir: string): str
     : resolveRuntimePath(repoPath, workspaceDir)
 }
 
-function isWorkspaceDirRelativeToRepo(repoPath: string, workspaceDir: string): boolean {
+export function isWorkspaceDirRelativeToRepo(repoPath: string, workspaceDir: string): boolean {
   return !getRuntimePathOps(repoPath, workspaceDir).isAbsolute(workspaceDir)
 }
 

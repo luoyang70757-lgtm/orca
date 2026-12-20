@@ -2,9 +2,9 @@ import type { Project } from '../project-types'
 
 /** Drop member rows that point at a repo id no longer registered on any host. */
 export function pruneProjectMembersForRemovedRepo(
-  projects: Project[],
+  projects: readonly Project[],
   removedRepoId: string
-): Project[] {
+): readonly Project[] {
   let changed = false
   const next = projects.map((project) => {
     if (!project.members?.some((member) => member.repoId === removedRepoId)) {

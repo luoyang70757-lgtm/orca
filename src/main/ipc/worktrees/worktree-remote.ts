@@ -114,13 +114,13 @@ import {
   getWorktreeNameGitPlatform,
   sanitizeWorktreeName,
   sanitizeWorktreeBranchName,
-  assertWorktreePathOutsideRepo,
   computeWorktreePath,
   computeWorkspaceRootAsync,
   ensurePathWithinWorkspace,
   getWorktreeCreationLayout,
   getWorktreePathSettings
 } from './paths/worktree-logic'
+import { assertWorktreePathOutsideRepo } from './paths/worktree-path-safety'
 import {
   resolveWorktreeCreateDisplayNameRequest,
   resolveWorktreeCreateDisplayNameMeta

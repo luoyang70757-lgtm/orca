@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
-  assertWorktreePathOutsideRepo,
   getWorktreeNameGitPlatform,
   sanitizeWorktreeBranchName,
   sanitizeWorktreeName
 } from './worktree-logic'
+import { assertWorktreePathOutsideRepo } from './worktree-path-safety'
 import { sanitizeWorktreeDisplayName } from '../creation/worktree-display-name'
 import {
   areWorktreePathsEqual,

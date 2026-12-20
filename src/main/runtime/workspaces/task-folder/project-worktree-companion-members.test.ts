@@ -142,7 +142,6 @@ describe('materializeCompanionMembersForWorktree', () => {
   })
 })
 
-
 function makeRepo(id: string, repoPath: string): Repo {
   return { id, path: repoPath, displayName: id, badgeColor: '#000000', addedAt: 1, kind: 'git' }
 }
@@ -181,17 +180,32 @@ describe('resolveProjectPrimaryMembersForWorktree', () => {
     const store = {
       getProjectHostSetups: () => [makeSetup()],
       getProjects: () => [
-        makeProject(['repo-a', 'repo-b'], [
-          { id: 'ma', displayName: 'a', kind: 'git', repoId: 'repo-a', sourcePath: '/projects/a' },
-          { id: 'mb', displayName: 'b', kind: 'git', repoId: 'repo-b', sourcePath: '/projects/b' },
-          {
-            id: 'm-stale',
-            displayName: 'stale-member',
-            kind: 'git',
-            repoId: 'repo-gone',
-            sourcePath: '/projects/gone'
-          }
-        ])
+        makeProject(
+          ['repo-a', 'repo-b'],
+          [
+            {
+              id: 'ma',
+              displayName: 'a',
+              kind: 'git',
+              repoId: 'repo-a',
+              sourcePath: '/projects/a'
+            },
+            {
+              id: 'mb',
+              displayName: 'b',
+              kind: 'git',
+              repoId: 'repo-b',
+              sourcePath: '/projects/b'
+            },
+            {
+              id: 'm-stale',
+              displayName: 'stale-member',
+              kind: 'git',
+              repoId: 'repo-gone',
+              sourcePath: '/projects/gone'
+            }
+          ]
+        )
       ],
       getRepos: () => [mainRepo, companionRepo],
       getRepo: (id: string) =>
@@ -213,19 +227,28 @@ describe('resolveProjectPrimaryMembersForWorktree', () => {
     const store = {
       getProjectHostSetups: () => [makeSetup()],
       getProjects: () => [
-        makeProject(['repo-a'], [
-          { id: 'ma', displayName: 'a', kind: 'git', repoId: 'repo-a', sourcePath: '/projects/a' },
-          {
-            id: 'm-stale',
-            displayName: 'stale-member',
-            kind: 'git',
-            repoId: 'repo-gone',
-            sourcePath: '/projects/gone'
-          }
-        ])
+        makeProject(
+          ['repo-a'],
+          [
+            {
+              id: 'ma',
+              displayName: 'a',
+              kind: 'git',
+              repoId: 'repo-a',
+              sourcePath: '/projects/a'
+            },
+            {
+              id: 'm-stale',
+              displayName: 'stale-member',
+              kind: 'git',
+              repoId: 'repo-gone',
+              sourcePath: '/projects/gone'
+            }
+          ]
+        )
       ],
       getRepos: () => [mainRepo],
-      getRepo: () => mainRepo
+      getRepo: (id: string) => (id === 'repo-a' ? mainRepo : undefined)
     }
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     try {

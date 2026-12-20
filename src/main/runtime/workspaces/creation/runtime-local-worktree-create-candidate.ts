@@ -2,7 +2,6 @@ import type { Repo } from '../../../../shared/repository/repo-types'
 import { WorktreeCreateCollisionError } from '../../../../shared/new-workspace/worktree-create-collision'
 import { getLocalGitHubPrForBranch } from '../../../github/client/lookup/local-worktree-branch-pr'
 import {
-  assertWorktreePathOutsideRepo,
   computeWorktreePath,
   ensurePathWithinWorkspace,
   getWorktreeNameGitPlatform,
@@ -10,6 +9,7 @@ import {
   sanitizeWorktreeBranchName,
   type getWorktreePathSettings
 } from '../../../ipc/worktrees/paths/worktree-logic'
+import { assertWorktreePathOutsideRepo } from '../../../ipc/worktrees/paths/worktree-path-safety'
 import { resolveWorktreeCreateDisplayNameRequest } from '../../../ipc/worktrees/creation/worktree-display-name'
 import { exactNameTakenError } from '../../../workspaces/creation/worktree-create-exact-name'
 import {

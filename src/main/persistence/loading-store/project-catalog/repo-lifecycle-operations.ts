@@ -149,7 +149,7 @@ export class RepoLifecycleOperations {
     if (repoRemoved && !idStillPresent) {
       const projects = pruneProjectMembersForRemovedRepo(state.projects, id)
       if (projects !== state.projects) {
-        state.projects = projects
+        state.projects = [...projects]
       }
     }
     if (!idStillPresent) {
