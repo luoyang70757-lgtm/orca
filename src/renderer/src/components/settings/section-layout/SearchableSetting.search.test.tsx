@@ -273,7 +273,7 @@ describe('SearchableSetting localized row filtering', () => {
   })
 
   it('maps every General setting anchor and targetSectionId to its owner sub-page', () => {
-    const validOwners = new Set(['folder', 'worktrees', 'open-in', 'editor', null])
+    const validOwners = new Set(['folder', 'worktrees', 'open-in', 'editor', 'health', null])
 
     for (const anchor of Object.values(GENERAL_SETTING_ANCHORS)) {
       expect(Object.hasOwn(GENERAL_SETTING_OWNERS, anchor)).toBe(true)

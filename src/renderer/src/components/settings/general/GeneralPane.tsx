@@ -1,5 +1,5 @@
 import type React from 'react'
-import { AppWindow, Folder, GitFork } from 'lucide-react'
+import { Activity, AppWindow, Folder, GitFork } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { useAppStore } from '../../../store/index'
@@ -233,6 +233,15 @@ function GeneralRootSettings({
                       : t('settings.general.folder.oneFolder', 'One folder')
                 }
                 onClick={() => onSelectSubPage('folder')}
+              />
+              <SettingsNavigationRow
+                icon={<Activity className="size-4" />}
+                title={getGeneralSubPageTitle('health', t)}
+                description={t(
+                  'settings.workspaceHealth.description',
+                  'Check worktree directories and project members for issues.'
+                )}
+                onClick={() => onSelectSubPage('health')}
               />
               <SettingsNavigationRow
                 icon={<GitFork className="size-4" />}

@@ -3450,6 +3450,20 @@
     "openIn": {
       "labelRequired": "Enter a menu label to save this app.",
       "commandRequired": "Enter a terminal command to save this app."
+    },
+    "workspaceHealth": {
+      "title": "Workspace health",
+      "description": "Check worktree directories and project members for issues.",
+      "allGood": "No issues found across {{repos}} repositories and {{projects}} projects.",
+      "needsAttention": "Some checks need attention.",
+      "worktreeDirTitle": "Worktree directory overlaps a repository",
+      "worktreeDirDescription": "{{repo}} would create worktrees inside {{path}}. Choose a workspace directory outside your repositories, or turn off Folder per project.",
+      "changeWorkspaceDir": "Open workspace folder settings",
+      "staleMemberTitle": "Project member is no longer registered",
+      "staleMemberDescription": "{{member}} in {{project}} points to a repository that is not registered on this host.",
+      "removeMember": "Remove member",
+      "staleSetupTitle": "Host setup is stale",
+      "staleSetupDescription": "{{name}} is configured on {{host}}, but its repository is not registered on that host."
     }
   },
   "menu": {

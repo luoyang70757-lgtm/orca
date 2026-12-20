@@ -7,6 +7,7 @@ export const GENERAL_SETTING_ANCHORS = {
   worktrees: 'general-global-worktree-visibility',
   defaultWorktreeHost: 'general-default-worktree-host',
   openIn: 'general-open-in-apps',
+  health: 'general-workspace-health',
   cliSkill: 'general-cli-skill',
   autoSave: 'general-auto-save',
   autoSaveDelay: 'general-editor-auto-save-delay',
@@ -41,7 +42,8 @@ export const GENERAL_SUB_PAGE_ENTRY_ANCHORS: readonly (readonly [GeneralSubPage,
   ['folder', GENERAL_SETTING_ANCHORS.folder],
   ['worktrees', GENERAL_SETTING_ANCHORS.worktrees],
   ['open-in', GENERAL_SETTING_ANCHORS.openIn],
-  ['editor', GENERAL_SETTING_ANCHORS.autoSaveDelay]
+  ['editor', GENERAL_SETTING_ANCHORS.autoSaveDelay],
+  ['health', GENERAL_SETTING_ANCHORS.health]
 ]
 
 type GeneralSettingAnchor = (typeof GENERAL_SETTING_ANCHORS)[keyof typeof GENERAL_SETTING_ANCHORS]
@@ -52,6 +54,7 @@ const GENERAL_SETTING_OWNER_MAP = {
   [GENERAL_SETTING_ANCHORS.worktrees]: 'worktrees',
   [GENERAL_SETTING_ANCHORS.defaultWorktreeHost]: null,
   [GENERAL_SETTING_ANCHORS.openIn]: 'open-in',
+  [GENERAL_SETTING_ANCHORS.health]: 'health',
   [GENERAL_SETTING_ANCHORS.cliSkill]: null,
   [GENERAL_SETTING_ANCHORS.autoSave]: null,
   [GENERAL_SETTING_ANCHORS.autoSaveDelay]: 'editor',

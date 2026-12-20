@@ -12,6 +12,8 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import type { Repo } from '../../../../../shared/repository/repo-types'
+import { getRepoCapabilities } from '../../../../../shared/repository/repo-capabilities'
+
 import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { buildGitHubRepoUrl } from '../../../../../shared/github/repositories/links'
 import type { RepoIcon } from '../../../../../shared/repository/appearance/repo-icon'
@@ -105,7 +107,7 @@ function RemoteLines({
         </ExternalLinkLine>
       ) : (
         <span className="text-muted-foreground">
-          {repo.kind === 'folder'
+          {getRepoCapabilities(repo).kind === 'folder'
             ? t('auto.components.repo.ProjectPeek.folderProject', 'Folder · not a git repo')
             : t('auto.components.repo.ProjectPeek.noRemote', 'Local git repo · no remote')}
         </span>

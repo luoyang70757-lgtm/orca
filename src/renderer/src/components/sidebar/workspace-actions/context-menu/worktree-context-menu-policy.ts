@@ -5,7 +5,7 @@ import {
 } from '@/lib/list-interaction/virtualized-scrolling/requestVirtualizedScrollAnchorRecord'
 import type { AppState } from '@/store/types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
-import { isGitRepoKind } from '../../../../../../shared/repository/repo-kind'
+import { getRepoCapabilities } from '../../../../../../shared/repository/repo-capabilities'
 import { getNewWorkspaceDialogEligibleRepos } from '../../../../../../shared/new-workspace/new-workspace-dialog-repo'
 import type {
   WorkspaceStatus,
@@ -138,7 +138,7 @@ export function canCreateChildWorktree(args: {
 }): boolean {
   return (
     args.repo != null &&
-    isGitRepoKind(args.repo) &&
+    getRepoCapabilities(args.repo).canCreateWorktree &&
     getNewWorkspaceDialogEligibleRepos([args.repo]).length > 0 &&
     !args.folderWorkspaceId &&
     !args.worktree.isArchived

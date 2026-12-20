@@ -1,5 +1,5 @@
 import { getWorktreeHostIdentity } from '../../../../../../shared/worktree/host-qualified-identity'
-import { isFolderRepo } from '../../../../../../shared/repository/repo-kind'
+import { getRepoCapabilities } from '../../../../../../shared/repository/repo-capabilities'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
@@ -15,7 +15,7 @@ export function isFolderWorkspaceDelete(
     return false
   }
   const repo = repoMap.get(worktree.repoId)
-  return repo ? isFolderRepo(repo) : false
+  return repo ? getRepoCapabilities(repo).isFolder : false
 }
 
 export function countFolderWorkspaceDeletes(

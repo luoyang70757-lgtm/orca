@@ -78,6 +78,13 @@ export const getGeneralWorkspaceSearchDescriptors = createLocalizedCatalog(() =>
       ...translateSearchKeyword('auto.components.settings.general.search.93f6ec5e70', 'directory')
     ]
   }),
+  generalSetting(GENERAL_SETTING_ANCHORS.health, {
+    title: translate('settings.workspaceHealth.title', 'Workspace health'),
+    description: translate(
+      'settings.workspaceHealth.description',
+      'Check worktree directories and project members for issues.'
+    )
+  }),
   generalSetting(GENERAL_SETTING_ANCHORS.openIn, {
     title: translate('auto.components.settings.general.search.da5c42780e', 'Open in apps'),
     description: translate(
@@ -263,7 +270,7 @@ export function getGeneralWorkspaceSettingKeywords(sectionId: string): string[] 
 }
 
 export const getGeneralDestinationSearchEntries = createLocalizedCatalog(() => [
-  ...(['folder', 'worktrees', 'open-in', 'editor'] as const).map((page) => ({
+  ...(['folder', 'worktrees', 'open-in', 'editor', 'health'] as const).map((page) => ({
     title: getGeneralSubPageTitle(page, translate)
   })),
   ...getGeneralUpdatesHeadingSearchEntries()

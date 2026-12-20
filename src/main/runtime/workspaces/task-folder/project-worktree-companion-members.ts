@@ -4,7 +4,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
-import { isFolderRepo } from '../../../../shared/repository/repo-kind'
+import { getRepoCapabilities } from '../../../../shared/repository/repo-capabilities'
 import type { Store } from '../../../persistence/loading-store/store'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import type {
@@ -88,7 +88,7 @@ export function resolveProjectPrimaryMembersForWorktree(
     .find((entry) => entry.repoId === repo.id && (!entry.hostId || entry.hostId === anchorHostId))
   const project = setup && store.getProjects?.().find((entry) => entry.id === setup.projectId)
   const members = selectTaskMembers(repo, project?.members, selectedGitMemberIds)
-  const folderAnchor = isFolderRepo(repo)
+  const folderAnchor = getRepoCapabilities(repo).isFolder
   if (!project || !members || (!folderAnchor && members.length <= 1 && !selectedGitMemberIds)) {
     return null
   }

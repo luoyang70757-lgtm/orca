@@ -8,6 +8,7 @@ import { OpenInMenuEditor, type useOpenInMenuDraft } from './OpenInMenuSetting'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import { WorkspaceDirectorySetting } from './WorkspaceDirectorySetting'
+import { WorkspaceHealthPanel } from './WorkspaceHealthPanel'
 import { useTranslate } from '@/i18n/use-translate'
 import { GlobalWorktreeVisibilitySourcesSetting } from './GlobalWorktreeVisibilitySourcesSetting'
 import { GLOBAL_WORKTREE_VISIBILITY_SETTINGS_TARGET_ID } from '@/components/settings/navigation/settings-navigation-types'
@@ -28,6 +29,7 @@ type GeneralWorkspaceSettingsSectionProps = {
   updateSettings: (updates: Partial<GlobalSettings>) => void
   /** The host whose workspace creates read Folder per project. */
   hostScope?: SettingsHostScope
+  onSelectSubPage?: (page: GeneralSubPage, sectionId?: string) => void
 }
 
 /** The host that creates a workspace decides its folder layout, so this reads and writes that host. */
@@ -52,7 +54,8 @@ export function GeneralWorkspaceSettingsSection({
   openInDraft,
   settings,
   updateSettings,
-  hostScope = LOCAL_SETTINGS_HOST_SCOPE
+  hostScope = LOCAL_SETTINGS_HOST_SCOPE,
+  onSelectSubPage
 }: GeneralWorkspaceSettingsSectionProps): React.JSX.Element {
   const t = useTranslate()
   const hostLabel = useSettingsHostLabel(hostScope.target)
@@ -92,6 +95,14 @@ export function GeneralWorkspaceSettingsSection({
             />
           </SearchableSetting>
         </div>
+      ) : page === 'health' ? (
+        <WorkspaceHealthPanel
+          settings={settings}
+          updateSettings={updateSettings}
+          hostScope={hostScope}
+          nestWorkspaces={nested}
+          onSelectSubPage={onSelectSubPage}
+        />
       ) : page === 'worktrees' ? (
         <div
           data-settings-section={GLOBAL_WORKTREE_VISIBILITY_SETTINGS_TARGET_ID}

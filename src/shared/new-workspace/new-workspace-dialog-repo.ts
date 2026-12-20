@@ -4,7 +4,7 @@ import {
   isRuntimeOwnedSshTargetId,
   type ExecutionHostScope
 } from '../execution-host/execution-host'
-import { isGitRepoKind } from '../repository/repo-kind'
+import { getRepoCapabilities } from '../repository/repo-capabilities'
 import { isRepoHiddenFromProjects } from '../project/catalog/hidden-projects'
 import type { Repo } from '../repository/repo-types'
 
@@ -60,5 +60,5 @@ export function resolveNewWorkspaceDialogGitRepoId(args: {
 }): string | null {
   const repoId = resolveNewWorkspaceDialogRepoId(args)
   const repo = repoId ? args.eligibleRepos.find((entry) => entry.id === repoId) : null
-  return repo && isGitRepoKind(repo) ? repo.id : null
+  return repo && getRepoCapabilities(repo).canCreateWorktree ? repo.id : null
 }

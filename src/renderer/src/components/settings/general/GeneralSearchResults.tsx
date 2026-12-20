@@ -18,7 +18,7 @@ export function GeneralSearchResults({
     ...getGeneralWorkspaceSearchDescriptors(),
     ...getGeneralEditorSearchDescriptors()
   ]
-  const pages: GeneralSubPage[] = ['folder', 'worktrees', 'open-in', 'editor']
+  const pages: GeneralSubPage[] = ['folder', 'worktrees', 'open-in', 'editor', 'health']
   return (
     <>
       {pages.map((page) => {
