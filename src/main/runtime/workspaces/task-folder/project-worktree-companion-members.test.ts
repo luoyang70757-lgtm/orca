@@ -73,6 +73,31 @@ describe('materializeCompanionMembersForWorktree', () => {
     })
   })
 
+  it('skips a companion whose source directory is missing and reports a warning', async () => {
+    const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'orca-companion-')))
+    tempDirs.push(root)
+    const apiPath = path.join(root, 'api')
+    await initRepo(apiPath, {})
+    const taskRoot = path.join(root, 'task')
+    const anchorCheckout = path.join(taskRoot, 'api')
+    git(apiPath, 'worktree', 'add', '-b', 'feat/missing', anchorCheckout)
+
+    const result = await materializeCompanionMembersForWorktree({
+      plan: {
+        projectId: 'proj',
+        anchor: member('api', apiPath),
+        companions: [member('gone', path.join(root, 'gone'))]
+      },
+      taskRootPath: taskRoot,
+      anchorCheckoutPath: anchorCheckout,
+      branchName: 'feat/missing'
+    })
+
+    expect(result.members.map((memberItem) => memberItem.memberId)).toEqual(['api'])
+    expect(result.staleBaseWarning).toContain('Skipped unavailable project member: gone.')
+    await expect(fs.lstat(path.join(taskRoot, 'gone'))).rejects.toMatchObject({ code: 'ENOENT' })
+  })
+
   it('resolves a slashed member base override that exists only as a remote-tracking branch', async () => {
     const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'orca-companion-')))
     tempDirs.push(root)

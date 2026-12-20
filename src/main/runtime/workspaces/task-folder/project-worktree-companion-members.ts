@@ -23,6 +23,7 @@ import {
   type TaskFolderRollbackItem
 } from './task-folder-git'
 import { linkNestedCompanion } from './link-nested-companion'
+import { skipUnavailableCompanion } from './task-folder-member-availability'
 
 export type ResolvedWorktreeMember = {
   memberId: string
@@ -167,12 +168,7 @@ export function resolveProjectPrimaryMembersForWorktree(
     return null
   }
 
-  return {
-    projectId: project.id,
-    anchor,
-    companions,
-    ...(warning ? { warning } : {})
-  }
+  return { projectId: project.id, anchor, companions, ...(warning ? { warning } : {}) }
 }
 
 export async function materializeCompanionMembersForWorktree(args: {
@@ -212,6 +208,9 @@ export async function materializeCompanionMembersForWorktree(args: {
     await copyWorktreeIncludedFiles(plan.anchor.sourcePath, anchorCheckoutPath, anchorInclude)
 
     for (const companion of plan.companions) {
+      if (await skipUnavailableCompanion(companion, warnings)) {
+        continue
+      }
       const checkoutPath = path.join(taskRootPath, companion.segment)
       await fs.mkdir(path.dirname(checkoutPath), { recursive: true })
 

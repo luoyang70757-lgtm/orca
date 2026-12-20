@@ -13,6 +13,7 @@ import type {
 } from './project-worktree-companion-members'
 import { linkLooseFiles } from './link-loose-files'
 import { removeSymlinkOrJunction } from './task-folder-symlink'
+import { skipUnavailableCompanion } from './task-folder-member-availability'
 
 function pathsOverlap(left: string, right: string): boolean {
   const a = left.toLowerCase()
@@ -104,7 +105,7 @@ export async function materializePlainFolderTaskFolder(args: {
   linkedRootEntries: string[]
 }> {
   const { plan, taskRootPath, branchName, baseBranch, memberBaseBranches } = args
-  const warnings: string[] = []
+  const warnings: string[] = plan.warning ? [plan.warning] : []
   const taskFolderId = crypto.randomUUID()
   const members: TaskFolderMemberCheckout[] = []
   const extraRoots: string[] = []
@@ -114,6 +115,9 @@ export async function materializePlainFolderTaskFolder(args: {
 
   try {
     for (const companion of plan.companions) {
+      if (await skipUnavailableCompanion(companion, warnings)) {
+        continue
+      }
       const relativePath = resolvePlainFolderMemberRelativePath(
         plan.anchor.sourcePath,
         companion,
